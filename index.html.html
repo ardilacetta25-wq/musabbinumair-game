@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Jejak Iman Mus'ab bin Umair</title>
+
+<style>
+body{
+ margin:0;
+ font-family:'Segoe UI',sans-serif;
+ background:linear-gradient(135deg,#eef2ff,#fefce8);
+ text-align:center;
+}
+
+.game{
+ max-width:860px;
+ margin:25px auto;
+ background:white;
+ border-radius:25px;
+ padding:25px;
+ box-shadow:0 20px 40px rgba(0,0,0,.15);
+ animation:fade .6s;
+}
+
+@keyframes fade{
+ from{opacity:0;transform:translateY(20px)}
+ to{opacity:1;transform:none}
+}
+
+h1{color:#4f46e5}
+
+.status{
+ display:flex;
+ justify-content:space-between;
+ font-size:18px;
+}
+
+.progress{
+ background:#e5e7eb;
+ height:18px;
+ border-radius:10px;
+ overflow:hidden;
+ margin:10px 0;
+}
+
+.bar{
+ height:100%;
+ width:0%;
+ background:linear-gradient(90deg,#34d399,#60a5fa);
+ transition:.5s;
+}
+
+img{
+ max-width:100%;
+ border-radius:18px;
+ margin:15px 0;
+ animation:zoom .5s;
+}
+
+@keyframes zoom{
+ from{transform:scale(.9);opacity:0}
+ to{transform:scale(1);opacity:1}
+}
+
+.story{
+ font-size:18px;
+ min-height:120px;
+}
+
+button{
+ background:#6366f1;
+ color:white;
+ border:none;
+ padding:12px 22px;
+ margin:8px;
+ font-size:16px;
+ border-radius:14px;
+ cursor:pointer;
+ transition:.3s;
+}
+
+button:hover{
+ background:#4f46e5;
+ transform:scale(1.07);
+}
+
+.correct{animation:bounce .4s}
+@keyframes bounce{
+ 0%{transform:scale(1)}
+ 50%{transform:scale(1.2)}
+ 100%{transform:scale(1)}
+}
+
+.wrong{animation:shake .4s}
+@keyframes shake{
+ 0%,100%{transform:translateX(0)}
+ 25%{transform:translateX(-8px)}
+ 50%{transform:translateX(8px)}
+ 75%{transform:translateX(-8px)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- SOUND -->
+<audio id="click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+<audio id="correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+<audio id="wrong" src="https://assets.mixkit.co/active_storage/sfx/2220/2220-preview.mp3"></audio>
+<audio id="levelup" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
+<audio id="gameover" src="https://assets.mixkit.co/active_storage/sfx/2020/2020-preview.mp3"></audio>
+
+<div class="game" id="game">
+<h1>🎮 Jejak Iman Mus‘ab bin ‘Umair</h1>
+
+<div class="status">
+ <div id="life">❤️❤️❤️</div>
+ <div id="score">⭐ 0</div>
+</div>
+
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<img id="img" src="https://cdn.kemenag.go.id/storage/posts/16_9/big/1680687022.png">
+<p style="font-size:13px;color:#6b7280">
+(Ilustrasi representatif Mus‘ab bin ‘Umair)
+</p>
+
+<div class="story" id="text">
+ Seorang pemuda bangsawan Quraisy memulai perjalanan imannya…
+</div>
+
+<div id="btn">
+ <button onclick="next()">Mulai ▶️</button>
+</div>
+</div>
+
+<script>
+let level=1,stage=0,life=3,score=0;
+
+const levels={
+1:[
+ {t:"Mus‘ab bin ‘Umair adalah pemuda paling mewah di Makkah.",
+  i:"https://cdn.kemenag.go.id/storage/posts/16_9/big/1680687022.png"},
+ {q:"Mus‘ab dikenal sebagai…",a:[
+  ["Pemuda miskin",false],
+  ["Pemuda tampan dan kaya",true],
+  ["Budak Quraisy",false]
+ ]},
+ {q:"Di mana Mus‘ab pertama kali belajar Islam?",a:[
+  ["Masjidil Haram",false],
+  ["Rumah Al-Arqam",true],
+  ["Pasar Ukaz",false]
+ ]},
+ {q:"Bagaimana reaksi ibunya?",a:[
+  ["Mendukung",false],
+  ["Marah dan mengurung",true],
+  ["Diam saja",false]
+ ]},
+ {t:"Mus‘ab kehilangan semua kemewahan demi iman.",
+  i:"https://cdn.kemenag.go.id/storage/posts/16_9/big/1680687022.png"}
+],
+2:[
+ {t:"Rasulullah ﷺ mengutus Mus‘ab ke Madinah.",
+  i:"https://cdn.kemenag.go.id/storage/posts/16_9/big/1680687022.png"},
+ {q:"Apa tugas Mus‘ab di Madinah?",a:[
+  ["Hakim",false],
+  ["Dai pertama Islam",true],
+  ["Panglima perang",false]
+ ]},
+ {q:"Siapa yang banyak masuk Islam lewat dakwah Mus‘ab?",a:[
+  ["Tokoh-tokoh Anshar",true],
+  ["Pedagang Quraisy",false],
+  ["Bangsa Romawi",false]
+ ]},
+ {q:"Mus‘ab gugur sebagai syahid di perang…",a:[
+  ["Badar",false],
+  ["Uhud",true],
+  ["Khandaq",false]
+ ]},
+ {q:"Apa yang kurang saat mengafani Mus‘ab?",a:[
+  ["Air",false],
+  ["Kain kafan",true],
+  ["Tanah kubur",false]
+ ]},
+ {t:"Mus‘ab syahid membawa panji Islam.",
+  i:"https://cdn.kemenag.go.id/storage/posts/16_9/big/1680687022.png"}
+]
+};
+
+function play(id){document.getElementById(id).play();}
+function update(){
+ document.getElementById("life").innerHTML="❤️".repeat(life);
+ document.getElementById("score").innerText="⭐ "+score;
+ document.getElementById("bar").style.width=
+  (stage/levels[level].length*100)+"%";
+}
+
+function next(){
+ play("click");
+ if(stage>=levels[level].length){
+   level===1?levelUp():finish(); return;
+ }
+ update();
+ let d=levels[level][stage];
+ let text=document.getElementById("text");
+ let img=document.getElementById("img");
+ let btn=document.getElementById("btn");
+
+ if(d.q){
+   text.innerHTML="<b>"+d.q+"</b>";
+   btn.innerHTML="";
+   d.a.forEach(x=>{
+     btn.innerHTML+=`<button onclick="answer(${x[1]})">${x[0]}</button>`;
+   });
+ }else{
+   text.innerText=d.t;
+   img.src=d.i;
+   btn.innerHTML=`<button onclick="stage++; next()">Lanjut ➡️</button>`;
+ }
+}
+
+function answer(ok){
+ let g=document.getElementById("game");
+ if(ok){score+=10;play("correct");g.classList.add("correct")}
+ else{life--;play("wrong");g.classList.add("wrong")}
+ setTimeout(()=>g.className="game",400);
+ stage++;
+ life<=0?over():next();
+}
+
+function levelUp(){
+ play("levelup");
+ level=2;stage=0;
+ document.getElementById("text").innerHTML=
+ "🎉 LEVEL 2 TERBUKA!<br>Dakwah & Pengorbanan";
+ document.getElementById("btn").innerHTML=
+ `<button onclick="next()">Masuk Level 2 ▶️</button>`;
+}
+
+function over(){
+ play("gameover");
+ document.getElementById("text").innerHTML=
+ "💀 Game Over<br>Iman lebih berharga dari dunia.";
+ document.getElementById("btn").innerHTML=
+ `<button onclick="location.reload()">Ulang 🔄</button>`;
+}
+
+function finish(){
+ play("levelup");
+ document.getElementById("text").innerHTML=
+ "🏆 TAMAT!<br>Mus‘ab bin ‘Umair — Teladan Iman Sepanjang Zaman";
+ document.getElementById("btn").innerHTML=
+ `<button onclick="location.reload()">Main Lagi 🔄</button>`;
+}
+</script>
+</body>
+</html>
